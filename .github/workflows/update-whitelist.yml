@@ -1,1 +1,55 @@
+name: 合并 AdGuard 白名单规则
 
+on:
+  schedule:
+    # 上游列表大约每 8 小时重新构建一次；请使用不同的分钟值
+    # 以便此任务不会与上游任务在同一时间运行
+    - cron: "17 */8 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+    paths:
+      - ".github/workflows/update-whitelist.yml"
+      - "scripts/build_whitelist.py"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-adguard-whitelist
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build merged whitelist
+        run: python scripts/build_whitelist.py --output dist/whitelist.txt
+
+      - name: Publish to the whitelist branch
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/whitelist-out"
+          cp dist/whitelist.txt "$RUNNER_TEMP/whitelist-out/whitelist.txt"
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          # 从头重建该分支：它必须只包含 whitelist.txt。
+          git checkout --orphan whitelist-publish
+          git rm -rf --quiet .
+          cp "$RUNNER_TEMP/whitelist-out/whitelist.txt" whitelist.txt
+          git add whitelist.txt
+          git commit -m "chore: update merged AdGuard whitelist"
+          git push --force origin "HEAD:refs/heads/whitelist"

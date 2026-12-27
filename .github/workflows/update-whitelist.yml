@@ -4,7 +4,7 @@ on:
   schedule:
     # 上游列表大约每 8 小时重新构建一次；请使用不同的分钟值
     # 以便此任务不会与上游任务在同一时间运行
-    - cron: "17 */8 * * *"
+    - cron: '37 0,10,20 * * *'
   workflow_dispatch:
   push:
     branches: [main, master]
@@ -25,7 +25,7 @@ jobs:
     timeout-minutes: 20
     steps:
       - name: Check out repository
-        # 该仓库使用 SHA-256 对象格式（提交哈希为 64 位），
+        # 仓库使用 SHA-256 对象格式（提交哈希为 64 位），
         # actions/checkout 需要 v6.0.3 及以上版本才支持。
         uses: actions/checkout@v7
         with:

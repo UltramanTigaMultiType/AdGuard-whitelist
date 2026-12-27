@@ -105,20 +105,20 @@ def render(
     generated_at = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
     lines = [
         "[Adblock Plus 2.0]",
-        "! 标题：AdGuard 合并白名单",
-        "! 说明：仅保留以 @@ 开头的白名单（例外）规则",
-        f"! 生成时间：{generated_at}",
-        f"! 规则总数：{len(rules)}",
-        "! 来源：",
+        "! Title: AdGuard 合并白名单",
+        "! Description: 仅保留以 @@ 开头的白名单（例外）规则",
+        f"! Generated at: {generated_at}",
+        f"! Total rules: {len(rules)}",
+        "! Sources:",
     ]
     for result in results:
         lines.append(
-            f"! - {result.name}：{result.url}"
-            f"（{len(result.rules)} 条白名单规则）"
+            f"! - {result.name}: {result.url}"
+            f" ({len(result.rules)} 条白名单规则)"
         )
     repo = os.environ.get("GITHUB_REPOSITORY")
     if repo:
-        lines.append(f"! 项目主页：https://github.com/{repo}")
+        lines.append(f"! Homepage: https://github.com/{repo}")
     lines.append("! ")
     lines.extend(rules)
     return "\n".join(lines) + "\n"
